@@ -1,0 +1,28 @@
+{
+  "character": "Oracle",
+  "thiefSn": 1171,
+  "captions": {
+    "VO_Sys_Navi_Gacha_Thief_02": "Yes, yes, YES! This is practically cheating!",
+    "VO_Btl_Navi_BattleStart_01": "Hehehe, I got this.",
+    "VO_Btl_Navi_BattleStart_02": "I've always got your back.",
+    "VO_Sys_Thief_Navi_01": "Oh? You need an Oracle?",
+    "VO_Sys_Thief_Navi_02": "If it's an info war, I'm your girl.",
+    "VO_Sys_Thief_Navi_03": "Just so you know, I’m kinda bad at talking to people. Bear with me.",
+    "VO_Sys_GrowUp_Navi_01": "You’re in charge of my build, ’kay?",
+    "VO_Sys_Weapon_Navi_01": "Pick the one that looks the most OP.",
+    "VO_Sys_Revelation_Navi_01": "Let's handle this as optimally as possible.",
+    "VO_Sys_LevelUp_Navi_01": "Level up!",
+    "VO_Sys_EnergyUp_Navi": "Feels like I just got a limit break. See ya, old me!",
+    "VO_Sys_WeaponChange_Navi": "Nice! Feels just right!",
+    "VO_Sys_WeaponChange_Navi_01": "All right! High-end model complete!",
+    "VO_Btl_Battle_UseSkill_Navi_01": "Oho! My turn, eh?",
+    "VO_Btl_Battle_Skill_Navi_01": "Password cracked!",
+    "VO_Btl_Battle_Skill_Navi_02": "Uploading code… Ready to go!",
+    "VO_Btl_Battle_Skill_Navi_03": "Analyzing battle data! Let’s see here…",
+    "VO_Btl_Battle_HighLightPrompt_Navi_01": "Charge complete! Fire in the hole!",
+    "VO_Btl_Battle_HighLightPrompt_Navi_02": "Time for our secret weapon!",
+    "VO_Btl_Battle_HighLightPrompt_Navi_03": "Let's finish this with style!",
+    "D_PC08_030": "Let's go. We've got a lot of work ahead of us today.",
+    "D_PC08_042": "We're here. So... what's next?"
+  }
+}

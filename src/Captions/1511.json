@@ -1,0 +1,25 @@
+{
+  "character": "Miku",
+  "thiefSn": 1511,
+  "captions": {
+    "sysPC068_002_2": "I want to sing more! I want to dance more!",
+    "sysPC068_014_1": "I'm excited to work together!",
+    "sysPC068_014_2": "Let's make this a show to remember!",
+    "sysPC068_001_1": "A strategy meeting? How exciting!",
+    "sysPC068_001_2": "What's our next mission?",
+    "sysPC068_001_3": "Yep! I'm right here!",
+    "VO_Sys_GrowUp_PC068_01": "Time to get set up!",
+    "sysPC068_003_1": "What kind of sound do you like?",
+    "sysPC068_004_1": "I wonder which one suits me.",
+    "sysPC068_012_1": "Update complete!",
+    "sysPC068_013_1": "Upgrade complete! Thanks!",
+    "VO_Sys_WeaponChange_PC068_01": "I bet this'll sound great! Thank you!",
+    "VO_Sys_WeaponUp_PC068_01": "I love this new sound!",
+    "bpPC068_701_1": "I've been waiting for this!",
+    "VO_bp_PC068_HLPrompt_01": "Highlight's ready to go!",
+    "VO_bp_PC068_HLPrompt_02": "We can use a Highlight!",
+    "VO_bp_PC068_HLPrompt_03": "Let's show them a Highlight!",
+    "D_PCPC068_030": "Time to get going!",
+    "D_PCPC068_042": "What will we do now?"
+  }
+}

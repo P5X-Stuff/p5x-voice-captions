@@ -1,0 +1,13 @@
+<Project>
+  <Target Name="GeneratePluginVersion" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <VersionFile>$(IntermediateOutputPath)PluginVersion.g.cs</VersionFile>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(VersionFile)" Overwrite="true" WriteOnlyWhenDifferent="true"
+      Lines="namespace P5XVoiceCaptions { public sealed partial class Plugin { public const string PluginVersion = &quot;$(Version)&quot;%3B internal const string LoaderVersion = &quot;$(LoaderVersion)&quot;%3B } }" />
+    <ItemGroup>
+      <Compile Include="$(VersionFile)" />
+      <FileWrites Include="$(VersionFile)" />
+    </ItemGroup>
+  </Target>
+</Project>

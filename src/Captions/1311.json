@@ -1,0 +1,27 @@
+{
+  "character": "Phoebe",
+  "thiefSn": 1311,
+  "captions": {
+    "sys47_002_2": "Hehe, here I am again. I’m perfectly sober, you know.",
+    "sys47_014_2": "Let’s give it our all together, everyone!",
+    "sys47_001_1": "Feel like a mocktail? Hehe, I’ll whip one up for you!",
+    "sys47_001_2": "Good work. Hmm? Need something from me?",
+    "sys47_001_3": "You know, you can always leave it to me.",
+    "VO_Sys_GrowUp_Phoebe_01": "Wonder, could you give me a hand?",
+    "sys47_003_1": "I use this weapon to help everyone. I’d better take good care of it.",
+    "sys47_004_1": "Maybe I’ll let you pick.",
+    "sys47_012_1": "Hehe, looks good to me!",
+    "sys47_013_1": "I want to do even more for you.",
+    "sys47_011_1": "Beautiful! I can’t wait to dance with this!",
+    "VO_Sys_WeaponChange_Phoebe_01": "It feels just right in my hand. Thanks!",
+    "bp47_701_1": "How about I give you the show of a lifetime?",
+    "bp47_032_1": "Let the wisdom of the mysteries intoxicate you!",
+    "bp47_032_2": "You’re up, Urania!",
+    "bp47_032_3": "Urania, let’s dance together!",
+    "VO_bp_Phoebe_HLPrompt_01": "Looking forward to it! Let's do this!",
+    "VO_bp_Phoebe_HLPrompt_02": "What kind of show will you put on this time, I wonder? I can't wait!",
+    "VO_bp_Phoebe_HLPrompt_03": "Ready to go?",
+    "D_PC47_030": "Okay! Where are we off to today?",
+    "D_PC47_042": "What a thrill, huh?"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "character": "Wind",
+  "thiefSn": 1051,
+  "captions": {
+    "sys15_002_2": "It seems you need my power.",
+    "sys15_014_1": "I am indeed ready.",
+    "sys15_014_2": "Wind, moving out!",
+    "sys15_001_1": "Oh, did you need something?",
+    "sys15_001_2": "Umetane has a new product. Care for a sample? Hehe, just kidding.",
+    "sys15_001_3": "I won’t go easy on troublemakers. Especially Shadows.",
+    "VO_Sys_GrowUp_Wind_01": "Let’s plan our next steps together.",
+    "sys15_003_1": "Maybe I’ll try a different weapon.",
+    "sys15_004_1": "Which one would suit me best?",
+    "sys15_012_1": "Is this… what growth feels like?",
+    "sys15_013_1": "This power… It’s more than I imagined.",
+    "sys15_011_1": "You have good taste.",
+    "VO_Sys_WeaponChange_Wind_01": "Nice. It fits my hand perfectly.",
+    "bp15_701_1": "Now, what should I do?",
+    "bp15_032_1": "My turn.",
+    "bp15_032_2": "Activating tactical support!",
+    "bp15_032_3": "Stir things up, Chiyome!",
+    "VO_bp_Wind_HLPrompt_01": "Highlight, ready to activate!",
+    "VO_bp_Wind_HLPrompt_02": "No holding back.",
+    "VO_bp_Wind_HLPrompt_03": "Ready to show your stuff?",
+    "D_PC15_030": "Let's get exploring. Everyone, stay sharp.",
+    "D_PC15_042": "Seems we've arrived. Where should we start?"
+  }
+}

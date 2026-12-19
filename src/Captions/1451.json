@@ -1,0 +1,27 @@
+{
+  "character": "Fuuka",
+  "thiefSn": 1451,
+  "captions": {
+    "sysP306_002_2": "Thanks for all your hard work. You can count on me for support while you explore.",
+    "sysP306_014_1": "If you need backup, leave it to me.",
+    "sysP306_014_2": "I'll do what I can to support you!",
+    "sysP306_001_1": "Looking forward to working with you.",
+    "sysP306_001_2": "I'll give it everything I've got to back you all up!",
+    "sysP306_001_3": "If there's anything you need help with, just say the word.",
+    "VO_Sys_GrowUp_Fuuka_03": "I wonder if I'm getting better.",
+    "sysP306_003_1": "I can hear everyone loud and clear.",
+    "sysP306_004_3": "Could you show me how to pick one?",
+    "sysP306_012_2": "Now I can do even more to help everyone!",
+    "sysP306_013_1": "I'll be able to give you all more support now.",
+    "VO_Sys_WeaponChange_Fuuka_01": "This feels pretty good. Maybe I'll try it out right away.",
+    "VO_Sys_WeaponUp_Fuuka_01": "I hope everyone can hear me clearly.",
+    "bpP306_701_1": "Shall I start providing backup?",
+    "bpP306_032_1": "Lucia, let's protect everyone!",
+    "bpP306_032_2": "Please, Lucia!",
+    "bpP306_032_3": "It's our turn, Lucia!",
+    "VO_bp_Fuuka_HLPrompt_01": "We're ready for a Highlight!",
+    "VO_bp_Fuuka_HLPrompt_02": "Looks like you can use a Highlight!",
+    "D_PCP306_030": "Commencing exploration.",
+    "D_PCP306_042": "You've arrived at the destination."
+  }
+}

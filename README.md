@@ -1,0 +1,122 @@
+# P5X Voice Captions
+
+Shows English captions in the P5X voice gallery for unlocked lines. Locked
+entries, category labels and voice playback stay unchanged.
+
+![English captions in the P5X voice gallery for nine characters](voice-menu-demo.jpg)
+
+## Install on Windows (Steam)
+
+Close the game. In Steam, right-click P5X, select **Manage → Browse local files**
+and open `client\pc`. You should see `P5X.exe`.
+
+### Standalone installation
+
+For a clean install, extract the `*-standalone.zip` archive into `client\pc`.
+It includes BepInEx and the mod. Check that `winhttp.dll` is next to `P5X.exe`.
+
+### Mod-only installation
+
+If BepInEx is already installed, extract the `*-mod-only.zip` archive into
+`client\pc`. It adds the plugin and captions under `BepInEx\plugins\VoiceCaptions`.
+
+To install BepInEx separately, first extract
+[BepInEx 6 build 785 for Windows x64 IL2CPP](https://builds.bepinex.dev/projects/bepinex_be/785/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.785%2B6abdba4.zip)
+into `client\pc`, then extract the mod-only ZIP into the same folder.
+
+### Verify either installation
+
+Check that the key files are in the following locations. The mod-only ZIP
+adds just the `VoiceCaptions` folder and its contents to your existing
+BepInEx installation.
+
+```text
+client\pc\
+├── P5X.exe
+├── winhttp.dll
+├── doorstop_config.ini
+├── dotnet\
+└── BepInEx\
+    ├── core\
+    │   ├── BepInEx.Core.dll
+    │   └── ...
+    └── plugins\
+        └── VoiceCaptions\
+            ├── P5XVoiceCaptions.dll
+            └── Captions\
+                ├── 1011.json
+                ├── 1021.json
+                └── ...
+```
+
+Launch P5X through Steam and open Mona's voice gallery. The first launch may
+take longer. If captions are missing, search `BepInEx\LogOutput.log` for
+`Voice Captions`.
+
+To uninstall, close the game and move `VoiceCaptions` out of `BepInEx\plugins`.
+
+## Caption layout
+
+Long captions can use up to two lines by default. After the first launch,
+edit `BepInEx\config\p5x.voicecaptions.cfg` and restart the game to apply changes.
+
+```ini
+[Captions]
+EnableMultiline = true
+MaxLines = 2
+```
+
+Set `EnableMultiline = false` or `MaxLines = 1` for single-line captions.
+
+## Build
+
+Use a .NET SDK with the .NET 6 targeting pack. From the repository root, run
+
+```powershell
+dotnet build -c Release
+```
+
+The first build downloads BepInEx build 785, verifies its SHA-256 and caches
+it in `.local` for offline builds. The compiler uses the Unity and P5X
+signatures in `build/interop`. You can build without installing the game or
+setting environment variables. The DLL and captions go to
+`src\bin\Release\net6.0`.
+
+### Optional installed-game references
+
+To build against your installed BepInEx and game assemblies, set
+`P5X_BEPINEX_CORE` to the game's `client\pc\BepInEx\core` folder before
+building. The adjacent `interop` folder must contain the assemblies generated
+by BepInEx on first launch.
+
+```powershell
+$env:P5X_BEPINEX_CORE = (Get-Item -LiteralPath (Read-Host 'Path to BepInEx\core')).FullName
+```
+
+For a persistent setting, define `P5X_BEPINEX_CORE` as an MSBuild property
+in `.local/BepInEx.props`.
+
+## Publish to the local game
+
+Close the game, [configure the installed-game references](#optional-installed-game-references)
+and run
+
+```powershell
+dotnet publish src/P5XVoiceCaptions.csproj -c Release -p:PublishProfile=P5X
+```
+
+The **P5X** profile replaces the DLL under `BepInEx\plugins\VoiceCaptions`
+and adds missing caption files. It preserves existing JSON files. To update
+a caption file, back up the installed copy and replace it manually.
+
+## Publish a Windows bundle
+
+The **P5XBundle** profile uses the same verified BepInEx download and cache.
+
+```powershell
+dotnet publish src/P5XVoiceCaptions.csproj -c Release -p:PublishProfile=P5XBundle
+```
+
+The profile checks the ZIP's SHA-256 and packages the loader, plugin and
+all captions. Start with an empty `artifacts\P5XBundle` folder to avoid
+including stale files. Distribute its **contents** for a clean install.

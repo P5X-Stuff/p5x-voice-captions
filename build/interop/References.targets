@@ -1,0 +1,24 @@
+<Project>
+  <PropertyGroup>
+    <InteropDir>$(MSBuildProjectDirectory)\obj\$(Configuration)\$(TargetFramework)\interop</InteropDir>
+    <StubSource>$(MSBuildThisFileDirectory)</StubSource>
+  </PropertyGroup>
+  <Target Name="BuildInteropReferences" BeforeTargets="CheckBepInEx;ResolveAssemblyReferences"
+          DependsOnTargets="PrepareLoaderReferences;ResolveTargetingPackAssets">
+    <MakeDir Directories="$(InteropDir)" />
+    <ItemGroup>
+      <FrameworkRef Include="@(Reference)" Condition="'%(Reference.FrameworkReferenceName)' == 'Microsoft.NETCore.App'" />
+      <FrameworkRef Include="$(BepInExCore)\Il2CppInterop.Runtime.dll" />
+    </ItemGroup>
+    <Csc TargetType="library" NoStandardLib="true" RefOnly="true"
+         Sources="$(StubSource)Il2Cppmscorlib.cs" References="@(FrameworkRef)"
+         OutputAssembly="$(InteropDir)\Il2Cppmscorlib.dll" />
+    <ItemGroup>
+      <FrameworkRef Include="$(InteropDir)\Il2Cppmscorlib.dll" />
+      <Stub Include="UnityEngine.CoreModule;Assembly-CSharp" />
+    </ItemGroup>
+    <Csc TargetType="library" NoStandardLib="true" RefOnly="true"
+         Sources="$(StubSource)%(Stub.Identity).cs" References="@(FrameworkRef)"
+         OutputAssembly="$(InteropDir)\%(Stub.Identity).dll" />
+  </Target>
+</Project>

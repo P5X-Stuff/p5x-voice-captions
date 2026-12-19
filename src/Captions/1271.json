@@ -1,0 +1,28 @@
+{
+  "character": "Puppet",
+  "thiefSn": 1271,
+  "captions": {
+    "sys41_002_2": "You called, and here I am!",
+    "sys41_014_1": "Yes! I’m happy to be on the team!",
+    "sys41_014_2": "I’ll do my best to support you!",
+    "sys41_001_1": "Yes? Did you need me?",
+    "sys41_001_2": "You can leave it to me!",
+    "sys41_001_3": "Oh, Big Bro, when you look at me like that… Hehe.",
+    "VO_Sys_GrowUp_Puppet_01": "Big Bro, could you give me a hand?",
+    "sys41_003_1": "Got any good equipment?",
+    "sys41_004_1": "Oh, there’s so much to choose from!",
+    "sys41_012_1": "Wow, amazing! This might be even better than I imagined!",
+    "sys41_013_1": "I can see the future! I’m going to be a huge hit!",
+    "sys41_011_1": "I like it! Let’s pick this one!",
+    "VO_Sys_WeaponChange_Puppet_01": "It’s so much easier to use now!",
+    "bp41_701_1": "I’m going all out!",
+    "bp41_032_1": "Let's get started... Nemertes!",
+    "bp41_032_2": "Leave it all to me!",
+    "bp41_032_3": "Come forth, Nemertes!",
+    "VO_bp_Umi_HLPrompt_01": "We're all set!",
+    "VO_bp_Umi_HLPrompt_02": "Let's finish this!",
+    "VO_bp_Umi_HLPrompt_03": "The fun has just begun!",
+    "D_PC41_030": "Let's go!",
+    "D_PC41_042": "So, what's next from here?"
+  }
+}

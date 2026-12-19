@@ -1,0 +1,91 @@
+name: Build and release
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'publish-release' || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 6.0.x
+      - run: sudo apt-get update && sudo apt-get install -y lua5.1
+      - run: node --test tests/version.cjs
+      - run: dotnet run --project tests/CatalogTests.csproj
+      - run: lua5.1 tests/gallery.lua
+
+  build:
+    needs: test
+    runs-on: windows-latest
+    outputs:
+      version: ${{ steps.version.outputs.result }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 6.0.x
+      - name: Determine UTC version
+        id: version
+        uses: actions/github-script@v8
+        with:
+          result-encoding: string
+          script: return await require('./build/version.cjs')({ github, context, exec })
+      - name: Package Windows builds
+        env:
+          VERSION: ${{ steps.version.outputs.result }}
+        run: ./build/package.ps1 -Version $env:VERSION
+      - uses: actions/upload-artifact@v7
+        with:
+          path: artifacts/P5XVoiceCaptions-*-mod-only.zip
+          archive: false
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          path: artifacts/P5XVoiceCaptions-*-standalone.zip
+          archive: false
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+          merge-multiple: true
+          skip-decompress: true
+      - name: Tag the tested commit and publish both ZIPs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          tag="v$VERSION"
+          files=("artifacts/P5XVoiceCaptions-$VERSION-mod-only.zip" "artifacts/P5XVoiceCaptions-$VERSION-standalone.zip")
+          for file in "${files[@]}"; do unzip -tq "$file"; done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$tag" "$GITHUB_SHA" -m "Release $VERSION"
+          git push origin "refs/tags/$tag"
+          gh release create "$tag" "${files[@]}" --verify-tag --title "$VERSION" --generate-notes

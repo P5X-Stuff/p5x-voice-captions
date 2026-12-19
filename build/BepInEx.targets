@@ -1,0 +1,30 @@
+<Project>
+  <PropertyGroup>
+    <LoaderCache>$(MSBuildThisFileDirectory)..\.local</LoaderCache>
+    <LoaderName>BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.785+6abdba4.zip</LoaderName>
+    <BepInExArchive>$(LoaderCache)\$(LoaderName)</BepInExArchive>
+    <LoaderDirectory>$(LoaderCache)\$(LoaderName.Replace('.zip', ''))</LoaderDirectory>
+    <BepInExCore>$(P5X_BEPINEX_CORE)</BepInExCore>
+    <BepInExCore Condition="'$(P5X_BEPINEX_CORE)' == ''">$(LoaderDirectory)\BepInEx\core</BepInExCore>
+    <InteropDir>$(BepInExCore)\..\interop</InteropDir>
+  </PropertyGroup>
+
+  <Import Project="interop/References.targets" Condition="'$(P5X_BEPINEX_CORE)' == ''" />
+
+  <Target Name="VerifyLoaderArchive">
+    <MakeDir Directories="$(LoaderCache)" />
+    <DownloadFile Condition="!Exists('$(BepInExArchive)')"
+                  SourceUrl="https://builds.bepinex.dev/projects/bepinex_be/785/$(LoaderName.Replace('+', '%252B'))"
+                  DestinationFolder="$(LoaderCache)" DestinationFileName="$(LoaderName)" />
+    <GetFileHash Files="$(BepInExArchive)" Algorithm="SHA256">
+      <Output TaskParameter="Hash" PropertyName="BepInExArchiveHash" />
+    </GetFileHash>
+    <Error Condition="'$(BepInExArchiveHash)' != '2A7CBF74D26ABE4765C3E662DB1721B923BAC39849EBFEF2CA5DC7DE7E2D9B7F'"
+           Text="Unexpected SHA-256 for $(BepInExArchive). Remove the invalid ZIP and rebuild." />
+  </Target>
+
+  <Target Name="PrepareLoaderReferences" DependsOnTargets="VerifyLoaderArchive">
+    <Unzip SourceFiles="$(BepInExArchive)" DestinationFolder="$(LoaderDirectory)"
+           SkipUnchangedFiles="true" />
+  </Target>
+</Project>
