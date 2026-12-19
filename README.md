@@ -5,22 +5,28 @@ entries, category labels and voice playback stay unchanged.
 
 ![English captions in the P5X voice gallery for nine characters](voice-menu-demo.jpg)
 
-## Install on Windows (Steam)
+## Install on Windows
 
-Close the game. In Steam, right-click P5X, select **Manage → Browse local files**
-and open `client\pc`. You should see `P5X.exe`.
+Tested on Steam. Other Windows versions should also work.
+
+### [Download the latest release](https://github.com/P5X-Stuff/p5x-voice-captions/releases/latest)
+
+Close the game and find the **game folder** containing `P5X.exe`.
+
+In **Steam**, right-click P5X, select **Manage → Browse local files**,
+then open `client\pc`.
 
 ### Stock game? Use Standalone
 
-Extract `*-standalone.zip` into `client\pc`. It includes BepInEx and the mod.
+Extract `*-standalone.zip` into the game folder. It includes BepInEx and the mod.
 
 ### Using P5XTES or BepInEx? Use Mod-only
 
-Extract `*-mod-only.zip` into `client\pc`. P5XTES already includes BepInEx.
+Extract `*-mod-only.zip` into the game folder. P5XTES already includes BepInEx.
 
 To install BepInEx separately, first extract
 [BepInEx 6 build 785 for Windows x64 IL2CPP](https://builds.bepinex.dev/projects/bepinex_be/785/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.785%2B6abdba4.zip)
-into `client\pc`, then extract the mod-only ZIP into the same folder.
+into the game folder, then extract the mod-only ZIP into the same folder.
 
 ### Verify either installation
 
@@ -29,7 +35,7 @@ adds just the `VoiceCaptions` folder and its contents to your existing
 BepInEx installation.
 
 ```text
-client\pc\
+<game folder>\
 ├── P5X.exe
 ├── winhttp.dll
 ├── doorstop_config.ini
@@ -47,7 +53,6 @@ client\pc\
                 └── ...
 ```
 
-Launch P5X through Steam and open Mona's voice gallery.
 If captions are missing, search `BepInEx\LogOutput.log` for `Voice Captions`.
 
 To uninstall, close the game and move `VoiceCaptions` out of `BepInEx\plugins`.
@@ -82,7 +87,7 @@ setting environment variables. The DLL and captions go to
 ### Optional installed-game references
 
 To build against your installed BepInEx and game assemblies, set
-`P5X_BEPINEX_CORE` to the game's `client\pc\BepInEx\core` folder before
+`P5X_BEPINEX_CORE` to the game's `BepInEx\core` folder before
 building. The adjacent `interop` folder must contain the assemblies generated
 by BepInEx on first launch.
 
