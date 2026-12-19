@@ -10,15 +10,13 @@ entries, category labels and voice playback stay unchanged.
 Close the game. In Steam, right-click P5X, select **Manage → Browse local files**
 and open `client\pc`. You should see `P5X.exe`.
 
-### Standalone installation
+### Stock game? Use Standalone
 
-For a clean install, extract the `*-standalone.zip` archive into `client\pc`.
-It includes BepInEx and the mod. Check that `winhttp.dll` is next to `P5X.exe`.
+Extract `*-standalone.zip` into `client\pc`. It includes BepInEx and the mod.
 
-### Mod-only installation
+### Using P5XTES or BepInEx? Use Mod-only
 
-If BepInEx is already installed, extract the `*-mod-only.zip` archive into
-`client\pc`. It adds the plugin and captions under `BepInEx\plugins\VoiceCaptions`.
+Extract `*-mod-only.zip` into `client\pc`. P5XTES already includes BepInEx.
 
 To install BepInEx separately, first extract
 [BepInEx 6 build 785 for Windows x64 IL2CPP](https://builds.bepinex.dev/projects/bepinex_be/785/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.785%2B6abdba4.zip)
@@ -49,9 +47,8 @@ client\pc\
                 └── ...
 ```
 
-Launch P5X through Steam and open Mona's voice gallery. The first launch may
-take longer. If captions are missing, search `BepInEx\LogOutput.log` for
-`Voice Captions`.
+Launch P5X through Steam and open Mona's voice gallery.
+If captions are missing, search `BepInEx\LogOutput.log` for `Voice Captions`.
 
 To uninstall, close the game and move `VoiceCaptions` out of `BepInEx\plugins`.
 
