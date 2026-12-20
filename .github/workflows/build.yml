@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      release_description:
+        description: Release description (shown above the generated notes)
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -80,6 +85,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.build.outputs.version }}
+          RELEASE_DESCRIPTION: ${{ inputs.release_description }}
         run: |
           tag="v$VERSION"
           files=("artifacts/P5XVoiceCaptions-$VERSION-mod-only.zip" "artifacts/P5XVoiceCaptions-$VERSION-standalone.zip")
@@ -88,4 +94,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git tag -a "$tag" "$GITHUB_SHA" -m "Release $VERSION"
           git push origin "refs/tags/$tag"
-          gh release create "$tag" "${files[@]}" --verify-tag --title "$VERSION" --generate-notes
+          notes=()
+          if [[ -n "$RELEASE_DESCRIPTION" ]]; then
+            notes=(--notes "$RELEASE_DESCRIPTION")
+          fi
+          gh release create "$tag" "${files[@]}" --verify-tag --title "$VERSION" --generate-notes "${notes[@]}"
