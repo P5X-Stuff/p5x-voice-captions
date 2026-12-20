@@ -11,7 +11,7 @@ Tested on Steam. Other Windows versions should also work.
 
 ### [Download the latest release](https://github.com/P5X-Stuff/p5x-voice-captions/releases/latest)
 
-Close the game and find the **game folder** containing `P5X.exe`.
+Close the game and locate the folder containing **both `P5X.exe` and `UnityPlayer.dll`**.
 
 In **Steam**, right-click P5X, select **Manage → Browse local files**,
 then open `client\pc`.
@@ -37,6 +37,9 @@ BepInEx installation.
 ```text
 <game folder>\
 ├── P5X.exe
+├── UnityPlayer.dll
+├── GameAssembly.dll
+├── UnityCrashHandler64.exe
 ├── winhttp.dll
 ├── doorstop_config.ini
 ├── dotnet\

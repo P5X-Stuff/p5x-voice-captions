@@ -16,6 +16,12 @@ $actual = Get-ChildItem -LiteralPath $plugin -File -Recurse | ForEach-Object {
 if (Compare-Object $expected $actual) { throw 'Unexpected plugin contents' }
 if (!(Test-Path "$bundle/winhttp.dll")) { throw 'Missing loader' }
 
+# The default BepInEx console interferes with the game
+$config = Get-Content -LiteralPath "$bundle/BepInEx/config/BepInEx.cfg" -Raw
+if ($config -cnotmatch '^\[Logging\.Console\]\s+Enabled\s*=\s*false\s*$') {
+    throw 'Expected the standalone config to disable only the BepInEx console'
+}
+
 # Both archives extract directly into the game's client/pc directory.
 $mod = Join-Path $work 'mod-only'
 New-Item -ItemType Directory "$mod/BepInEx/plugins" -Force | Out-Null
