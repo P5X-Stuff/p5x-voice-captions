@@ -110,6 +110,12 @@ verify the installed DLL's product version and SHA-256 against
 workflow](.github/workflows/build.yml) assigns the release version and tags
 the tested commit.
 
+To publish a GitHub release, open **Actions → Build and release → Run workflow**.
+Enter a title and an optional description. The workflow appends the UTC date
+to the title, for example `New character captions [2027.01.05]`. Same-day
+revisions keep their suffix in the version, tag and ZIP filenames. The display
+title always ends with the date.
+
 ## Publish a Windows bundle
 
 The **P5XBundle** profile uses the same verified BepInEx download and cache.

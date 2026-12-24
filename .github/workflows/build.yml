@@ -6,6 +6,10 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
+      release_title:
+        description: Release title (the UTC date is appended automatically)
+        type: string
+        required: true
       release_description:
         description: Release description (shown above the generated notes)
         type: string
@@ -85,8 +89,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.build.outputs.version }}
+          RELEASE_TITLE: ${{ inputs.release_title }}
           RELEASE_DESCRIPTION: ${{ inputs.release_description }}
         run: |
+          if [[ ! "$RELEASE_TITLE" =~ [^[:space:]] || "$RELEASE_TITLE" == *$'\n'* || "$RELEASE_TITLE" == *$'\r'* ]]; then
+            echo "::error::Enter a nonblank, single-line release title."
+            exit 1
+          fi
+          title=$(printf '%s' "$RELEASE_TITLE" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+          IFS=. read -r year month day revision <<< "$VERSION"
+          printf -v release_name '%s [%04d.%02d.%02d]' "$title" "$year" "$month" "$day"
           tag="v$VERSION"
           files=("artifacts/P5XVoiceCaptions-$VERSION-mod-only.zip" "artifacts/P5XVoiceCaptions-$VERSION-standalone.zip")
           for file in "${files[@]}"; do unzip -tq "$file"; done
@@ -98,4 +110,4 @@ jobs:
           if [[ -n "$RELEASE_DESCRIPTION" ]]; then
             notes=(--notes "$RELEASE_DESCRIPTION")
           fi
-          gh release create "$tag" "${files[@]}" --verify-tag --title "$VERSION" --generate-notes "${notes[@]}"
+          gh release create "$tag" "${files[@]}" --verify-tag --title="$release_name" --generate-notes "${notes[@]}"
