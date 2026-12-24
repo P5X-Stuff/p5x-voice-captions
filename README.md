@@ -58,6 +58,10 @@ BepInEx installation.
 
 If captions are missing, search `BepInEx\LogOutput.log` for `Voice Captions`.
 
+When upgrading from a ZIP, back up any edited caption files outside the
+plugin folder before extracting. Merge your changes into the updated files
+and restart the game.
+
 To uninstall, close the game and move `VoiceCaptions` out of `BepInEx\plugins`.
 
 ## Caption layout
@@ -96,8 +100,14 @@ dotnet publish src/P5XVoiceCaptions.csproj -c Release -p:PublishProfile=P5X
 ```
 
 The **P5X** profile replaces the DLL under `BepInEx\plugins\VoiceCaptions`
-and adds missing caption files. It preserves existing JSON files. To update
-a caption file, back up the installed copy and replace it manually.
+and adds missing caption files. It preserves existing JSON files.
+For caption-only changes, follow [Install and test manually](docs/adding-a-character.md#10-install-and-test-manually)
+to compare, merge and verify the affected files without rebuilding.
+
+For a versioned release, pass `-p:Version=<version>` with the intended version
+in place of `<version>`. Verify the installed DLL's product version and SHA-256
+against `src\bin\Release\net6.0\P5XVoiceCaptions.dll` before following the
+[release commit and tag instructions](AGENTS.md#publishing).
 
 ## Publish a Windows bundle
 

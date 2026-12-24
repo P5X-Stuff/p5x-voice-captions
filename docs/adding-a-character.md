@@ -3,17 +3,17 @@
 Keep two files per character in the repository.
 
 - **`data/<CodeName>-menu.csv` or `data/<Adjective>-<CodeName>-menu.csv`** is the main working record for mapping, transcriptions, official localization and review notes.
-- **`src/Captions/<thiefSn>.json`** is the small English caption file read by Voice Captions v0.5.0 and later. Adding it requires a restart. No plugin build is needed.
+- **`src/Captions/<thiefSn>.json`** contains the English captions the plugin loads at startup. Adding or updating it requires a game restart. No plugin build is needed.
 
 Wind is the worked example. Replace the name and ID for another character. Work in **PowerShell 7** from the repository root. Run the sections in order in the same shell. Everything through export is offline and local. Keep the game files read-only, limit extraction to one character's gallery, and keep the audio, configuration data and model out of Git and release packages. Only the player should launch and test the game.
 
 ## 1. Choose a mapping source and set paths
 
-For wording changes alone, edit the working CSV and the corresponding JSON. No extraction tools are needed. Keep captions on one line in the JSON. Voice Captions v1.1.0 handles wrapping at startup.
+For wording changes alone, update the working CSV using the [export priority](#9-export-and-verify-the-final-captions). If you have the matching `audio.csv`, rerun the export. Otherwise apply the same change to the original sound key in the repository JSON and continue at [step 10](#10-install-and-test-manually). Keep each caption on one line. The plugin handles wrapping at startup.
 
 For recording review or new characters, choose one mapping source.
 
-- **Existing mapping:** use a reviewed `data/*-menu.csv`. The helper checks the character ID, original key, playback cue, bank, cue ID and wave ID. It cannot discover new entries from an old CSV.
+- **Existing mapping:** use a reviewed `data/*-menu.csv`. The helper checks the character ID and verifies the saved playback cue against its bank, cue ID and wave ID. It reuses the saved original sound key. Choose a refreshed mapping to detect changes in gallery definitions.
 - **New or refreshed mapping:** leave the CSV prompt blank. [config.py](../tools/config.py) opens installed `Conf*.bytes` files in memory for read-only queries. The same client supplies the configuration and audio.
 
 Set up the [Python client path](dev-environment.md#python-client-path) and [audio tools](dev-environment.md#audio-tools) before continuing. You can also enter the client path at the prompt for this run.
@@ -305,7 +305,7 @@ For example, Wind's `VO_bp_Wind_HLPrompt_03` links to `sn` 1211303. The official
 
 ## 9. Export and verify the final captions
 
-The exporter uses the first nonblank field in this order: `caption_override` → `official_eng` → `eng_transcription`. Leave the last CSV column, `caption_override`, empty unless you want to specify the exact final caption. Preserve the source wording in the other columns. The exporter ignores `review_note`, which records the reason for the edit.
+The exporter uses the first nonblank field in the order `caption_override` → `official_eng` → `eng_transcription`. Leave the last CSV column, `caption_override`, empty unless you want to specify the exact final caption. Preserve the source wording in the other columns. The exporter ignores `review_note`, which records the reason for the edit.
 
 For example, Fox's `VO_Sys_Thief_Fox_03` has the override “This could be inspiring.” to correct a typo. Tempest Wind's `bp515_004_1` uses “Let’s begin the battle.” to match the recording. If a sound key occurs more than once, all rows must resolve to the same caption.
 
@@ -324,18 +324,66 @@ The exporter checks the character, sound keys, playback cues, banks, cue and wav
 
 ## 10. Install and test manually
 
-Put the reviewed JSON under `src/Captions/` and run the [offline tests](dev-environment.md#offline-tests) before installation.
+### Prepare the repository copy
 
-Close the game. With the current plugin installed, open the following destination and copy only the new `<ID>.json` into it. If that ID already exists, back it up outside the plugin directory before deciding how to merge changes.
+After reviewing the step 9 diff, put the approved JSON in `src/Captions/<thiefSn>.json`. Keep any unrelated edits. Run the [offline tests](dev-environment.md#offline-tests) from the repository root before deployment. The filename must match the positive integer `thiefSn` inside the file. Count unique sound keys when checking totals, since several CSV rows can share a caption.
+
+### Compare the installed copy
+
+Deploy only when requested, with the game closed. For a caption-only update, use the installed plugin and change only the requested JSON. No release commit or tag is needed unless requested. For a plugin update, follow [Publish to the local game](../README.md#publish-to-the-local-game). The P5X profile adds missing JSON files and leaves existing ones untouched.
+
+Use the `$client` and `$sn` from steps 1 and 3. For a wording-only edit in a fresh shell, set them to the client folder and numeric character ID first. The following commands prepare a candidate under `.local/` and leave the installation unchanged.
 
 ```powershell
-$captions = Join-Path $client 'pc\BepInEx\plugins\VoiceCaptions\Captions'
-$destination = Join-Path $captions "$sn.json"
-if (Test-Path -LiteralPath $destination) { throw 'Existing translation. Review before replacing.' }
-Copy-Item -LiteralPath $json -Destination $destination -ErrorAction Stop
+$ErrorActionPreference = 'Stop'
+$plugin = Join-Path $client 'pc\BepInEx\plugins\VoiceCaptions'
+$destination = Join-Path $plugin "Captions/$sn.json"
+if (!(Test-Path -LiteralPath "$plugin/P5XVoiceCaptions.dll" -PathType Leaf)) {
+    throw 'Check the client path and plugin installation'
+}
+$stage = New-Item -ItemType Directory -Path ".local/install-$sn-$([guid]::NewGuid())"
+$candidate = Join-Path $stage.FullName "$sn.json"
+$backup = Join-Path $stage.FullName 'original.json'
+Copy-Item -LiteralPath "src/Captions/$sn.json" -Destination $candidate
+if (Test-Path -LiteralPath $destination) {
+    Copy-Item -LiteralPath $destination -Destination $backup
+    git diff --no-index -- $backup $candidate
+    if ($LASTEXITCODE -gt 1) { throw 'Could not compare installed captions' }
+}
+$stage.FullName
 ```
 
-The P5X profile adds missing files and preserves installed edits. P5XBundle includes all repository captions. Keep the CSV, recordings, model and game data out of the release.
+For a **new file**, review the candidate. For an **existing file**, skip copying if identical. Otherwise compare by original sound key and merge unrelated installed edits into the candidate. Keep the backup unchanged. If both versions changed the same line and the intended wording is unclear, resolve it before copying.
 
-Restart the game manually. Check the startup summary for the expected character and caption totals and look for warnings in `client/pc/BepInEx/LogOutput.log`. Open the gallery, compare several spoken lines with their titles, select and deselect them, scroll in both directions and switch to another character and back. Locked rows must retain their native titles and requirements. Category labels and playback must stay unchanged. To undo the addition, close the game and move only the added JSON outside the caption directory.
+### Install and verify
+
+Run this block only after approving the candidate. Keep the staging folder until the player has verified the update.
+
+```powershell
+$reviewed = Get-Content -LiteralPath $candidate -Raw | ConvertFrom-Json -AsHashtable
+if ($reviewed.thiefSn -ne $sn -or !$reviewed.captions.Count) { throw 'Check the candidate ID and captions' }
+if (Test-Path -LiteralPath $backup) {
+    if ((Get-FileHash -LiteralPath $destination).Hash -ne (Get-FileHash -LiteralPath $backup).Hash) {
+        throw 'Installed file changed during review. Compare again.'
+    }
+} elseif (Test-Path -LiteralPath $destination) {
+    throw 'A file appeared during review. Compare again.'
+}
+$approved = Get-FileHash -LiteralPath $candidate -Algorithm SHA256
+Copy-Item -LiteralPath $candidate -Destination $destination
+if ((Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash -ne $approved.Hash) {
+    throw 'Installed captions differ from the approved copy'
+}
+```
+
+### Player checks and rollback
+
+The player performs these checks after restarting the game.
+
+1. In `client/pc/BepInEx/LogOutput.log`, find `Voice Captions <version> loaded. Characters: N, captions: M.` Compare the totals with the installed catalog. Check for `Skipping <ID>.json` and gallery warnings.
+2. On the **first open**, check an unlocked row before selecting it. Select it, play the line and then select another row. The same correct caption must appear in both the unselected and selected title states.
+3. Scroll both ways. Switch to another character and back. Repeat the **unselected and selected** checks on both characters. Check that no title carries over from the previous character.
+4. Confirm locked rows retain their native titles and unlock requirements. Check that category labels and playback are unchanged.
+
+To roll back, close the game. For a new file, move only that JSON out of `Captions`. For an update, restore `original.json` to the original `<thiefSn>.json` path and compare its SHA-256 with the backup. Restart and recheck the gallery.
 

@@ -6,7 +6,8 @@ Run commands from the repository root. Choose the sections for your task. A defa
 |---|---|
 | Build the plugin or a Windows bundle | [Build tools](#build-tools) |
 | Check caption or gallery changes | [Offline tests](#offline-tests) |
-| Edit wording in an existing CSV and JSON | A UTF-8 editor, then [offline tests](#offline-tests) |
+| Edit wording in an existing CSV and JSON | A UTF-8 editor, the [caption selection rules](adding-a-character.md#9-export-and-verify-the-final-captions) and [offline tests](#offline-tests) |
+| Install a reviewed caption file | Git for comparing files, PowerShell 7 and an [installed plugin](adding-a-character.md#10-install-and-test-manually) |
 | Map or review recordings | [Python client path](#python-client-path) and [audio tools](#audio-tools) |
 | Build against installed assemblies or publish to the game | [Build tools](#build-tools) and [installed game references](#installed-game-references) |
 

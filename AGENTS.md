@@ -25,7 +25,7 @@ lua tests/gallery.lua
 # Publishing
 
 - Deploy to the game only when requested and with the game closed. Follow the [build and publish instructions](README.md#build).
-- The P5X profile preserves existing installed JSON files. For requested caption updates, compare the affected files, preserve unrelated local edits and verify the installed captions.
+- The P5X profile preserves existing installed JSON files. For requested caption updates, follow [Install and test manually](docs/adding-a-character.md#10-install-and-test-manually) to compare the affected files, preserve unrelated local edits and verify the installed captions.
 - For a data-only deployment without a new version, skip the release commit and tag unless explicitly requested.
 - For each new version published, verify the installed DLL version and SHA-256 against the Release build. After successful verification, automatically create a local Git commit containing only the release changes and an annotated tag named `v<version>` on that commit. Verify the tag points to the release commit.
 - Never move an existing release tag or push remotely without explicit user authorization.
