@@ -3,6 +3,7 @@
 - See [Development environment](docs/dev-environment.md) for local paths and prerequisites. Follow [Adding a character](docs/adding-a-character.md). Run its dependency check before mapping, extraction or transcription.
 - Use `data/*-menu.csv` as the working record. For variants with a shared codename, use the adjective and codename with spaces replaced by hyphens, as in `Tempest-Wind-menu.csv`.
 - Check transcriptions against the recording and official Japanese and English text. Prefer verified official English when it fits. Record uncertainty and deliberate departures in `review_note`. Ask the user about unresolved ambiguities.
+- Set `caption_override` to the exact final caption for exceptions. Export uses the first nonblank value in `caption_override`, `official_eng`, then `eng_transcription`.
 - Keep final captions on one line in `src/Captions/<thiefSn>.json`. Use the original gallery sound key. The plugin handles wrapping.
 
 # Game interaction and verification

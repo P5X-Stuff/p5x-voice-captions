@@ -305,11 +305,12 @@ For example, Wind's `VO_bp_Wind_HLPrompt_03` links to `sn` 1211303. The official
 
 ## 9. Export and verify the final captions
 
-Export directly from the reviewed CSV. The helper uses `official_eng` when available and otherwise uses `eng_transcription`. For deliberate exceptions, add a `--override` argument per original sound key and explain the choice in `review_note`. For example, Fox uses `--override "VO_Sys_Thief_Fox_03=This could be inspiring."` to correct a typo while preserving the original official text in the CSV.
+The exporter uses the first nonblank field in this order: `caption_override` → `official_eng` → `eng_transcription`. Leave the last CSV column, `caption_override`, empty unless you want to specify the exact final caption. Preserve the source wording in the other columns. The exporter ignores `review_note`, which records the reason for the edit.
+
+For example, Fox's `VO_Sys_Thief_Fox_03` has the override “This could be inspiring.” to correct a typo. Tempest Wind's `bp515_004_1` uses “Let’s begin the battle.” to match the recording. If a sound key occurs more than once, all rows must resolve to the same caption.
 
 ```powershell
-$overrides = @()  # Example for Fox only: @('--override', 'VO_Sys_Thief_Fox_03=This could be inspiring.')
-python -B $helper export $sn --csv $csv --out $run @overrides
+python -B $helper export $sn --csv $csv --out $run
 if ($LASTEXITCODE) { throw 'Check the flagged row or an existing export' }
 $json = Join-Path $dir "$sn.json"
 $existing = "src/Captions/$sn.json"

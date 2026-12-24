@@ -19,7 +19,7 @@ from reader import table
 FIELDS = """row title description eng_transcription jap_transcription character thief_sn definition_sn
 skill_sound_index sound_name_index sound_key_name_sn configured_cue menu_cue bank
 cue_id wave_id wav seconds source_table source_sn source_field source_value skill_sn
-str_voice_sn unlock_type coop_sn rank requirement official_eng official_jap review_note""".split()
+str_voice_sn unlock_type coop_sn rank requirement official_eng official_jap review_note caption_override""".split()
 EMPTY = "AAAAAA=="
 
 
@@ -30,12 +30,17 @@ def save_csv(path, rows):
         writer.writerows(rows)
 
 
-def read_csv(path, sn=None):
+def read_csv(path, sn=None, *, extracted=False):
     with path.open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.DictReader(stream)
-        if reader.fieldnames != FIELDS:
+        # Allow previously extracted audio.csv files when resuming a review.
+        legacy = extracted and reader.fieldnames == FIELDS[:-1]
+        if not legacy and reader.fieldnames != FIELDS:
             raise ValueError(f"Unexpected gallery CSV header in {path}")
         rows = list(reader)
+        if legacy:
+            for row in rows:
+                row["caption_override"] = ""
         if reader.line_num != len(rows) + 1:
             raise ValueError(f"Expected one physical line per entry in {path}")
     if not rows or any(None in r or None in r.values() for r in rows):
@@ -209,8 +214,6 @@ def main():
     parser.add_argument("--media", type=Path, help="Japanese audio bank directory")
     parser.add_argument("--vgm", type=Path, help="vgmstream CLI executable")
     parser.add_argument("--out", type=Path, default=Path(".local/gallery"))
-    parser.add_argument("--override", action="append", default=[], metavar="KEY=TEXT",
-                        help="Use a reviewed caption for this sound key during export")
     args = parser.parse_args()
     try:
         run(parser, args)
@@ -219,8 +222,6 @@ def main():
 
 
 def run(parser, args):
-    if args.override and args.action != "export":
-        parser.error("--override is only available for export")
     if args.action in ("draft", "export") and not args.csv:
         parser.error("draft and export require --csv")
     if args.action == "find":
@@ -289,7 +290,7 @@ def run(parser, args):
                 decode(args.vgm.resolve(), acb, bank, row, folder)
         save_csv(target, rows)
     else:
-        audio = read_csv(folder / "audio.csv", sn)
+        audio = read_csv(folder / "audio.csv", sn, extracted=True)
         if args.action == "draft":
             rows = audio
             for row in rows:
@@ -303,12 +304,6 @@ def run(parser, args):
             expected = {r["sound_key_name_sn"]: r for r in audio}
             if Counter(r["sound_key_name_sn"] for r in rows) != Counter(r["sound_key_name_sn"] for r in audio):
                 raise ValueError("Gallery sound keys or row counts changed")
-            overrides = {}
-            for item in args.override:
-                key, sep, value = item.partition("=")
-                if not sep or key not in expected or key in overrides:
-                    parser.error(f"Check caption override for {key}")
-                overrides[key] = value
             captions = {}
             fields = ("character", "menu_cue", "bank", "cue_id", "wave_id")
             for row in rows:
@@ -316,8 +311,8 @@ def run(parser, args):
                 clip = expected.get(key)
                 if not clip or any(clip[field] != row[field] for field in fields):
                     raise ValueError(f"Check key and audio match: {key}")
-                default = row["official_eng"].strip() or row["eng_transcription"]
-                caption = overrides.get(key, default).strip()
+                caption = (row["caption_override"].strip() or row["official_eng"].strip()
+                           or row["eng_transcription"].strip())
                 if not row["jap_transcription"].strip() or not caption or len(caption.splitlines()) != 1:
                     raise ValueError(f"Finish reviewing {key}")
                 if captions.setdefault(key, caption) != caption:
