@@ -5,12 +5,13 @@ import json
 import re
 import struct
 import subprocess
+import sys
 import wave
 from collections import Counter
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from config import databases
+from config import cue_map, databases
 from reader import table
 
 FIELDS = """row title description eng_transcription jap_transcription character thief_sn definition_sn
@@ -200,7 +201,7 @@ def decode(tool, acb, bank, row, folder):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["find", "map", "extract", "draft", "export"])
-    parser.add_argument("character", help="name for find, otherwise numeric thief_sn")
+    parser.add_argument("character", help="name or * for all entries with find, otherwise numeric thief_sn")
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--tables", type=Path, help="Directory of plain SQLite exports")
     source.add_argument("--csv", type=Path, help="Working CSV path (created by draft, read by map, extract and export)")
@@ -220,9 +221,17 @@ def main():
         with databases(args.tables) as db:
             en = db("TranslationEN")
             dev = db("DataDevelop")
-            for row in en.execute("SELECT sn, name, codeName, jpName FROM ConfThief_EN"):
-                if args.character.casefold() in " ".join(map(str, row)).casefold():
-                    print(*row, get(dev, "Thief", row["sn"]).get("model", "?"))
+            if args.character == "*":
+                writer = csv.writer(sys.stdout, lineterminator="\n")
+                writer.writerow(("sn", "name", "codeName", "jpName", "model", "isOpen"))
+                for sn, model, enabled in dev.execute("SELECT sn, model, isOpen FROM ConfThief ORDER BY sn"):
+                    label = get(en, "Thief_EN", sn)
+                    writer.writerow((sn, label.get("name"), label.get("codeName"),
+                                     label.get("jpName"), model, enabled))
+            else:
+                for row in en.execute("SELECT sn, name, codeName, jpName FROM ConfThief_EN"):
+                    if args.character.casefold() in " ".join(map(str, row)).casefold():
+                        print(*row, get(dev, "Thief", row["sn"]).get("model", "?"))
         return
 
     sn = int(args.character)
@@ -246,7 +255,7 @@ def main():
             raise ValueError("Empty gallery. Check definitions.")
         media = args.media
         banks = {}
-        for line in (media/"ja_CueInfoMap.txt").read_text(encoding="utf-8-sig").splitlines():
+        for line in cue_map(media).read_text(encoding="utf-8-sig").splitlines():
             cue, _, bank = line.partition(":")
             banks.setdefault(cue, set()).add(bank)
         target = folder / ("map.csv" if args.action == "map" else "audio.csv")

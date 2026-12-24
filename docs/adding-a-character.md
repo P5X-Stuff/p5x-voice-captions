@@ -43,7 +43,7 @@ Use a fresh `$run` for each attempt. When resuming, set it to the existing folde
 | vgmstream CLI | Tested with r2168. Keep the executable and its supporting DLLs together. |
 | whisper.cpp CLI and a multilingual model | Tested with b5907 and `ggml-large-v3-q5_0.bin`. Keep the CLI's backend DLLs together. A CUDA build needs compatible drivers and runtime libraries. A CPU build can also run the workflow. |
 | Mapping source | One reviewed CSV or the six read-only SQLite files in step 1. |
-| Installed game data | Japanese `ja_CueInfoMap.txt` and ACB banks under `client/OuterPackage/Media/Windows`. [reader.py](../tools/reader.py) parses the embedded CRI tables. |
+| Installed game data | Keep `$media` pointed at the Japanese ACB banks under `client/OuterPackage/Media/Windows`. The checker and mapper look for `ja_CueInfoMap.txt` there first, then under `client/bin/Media/Windows` if absent. [reader.py](../tools/reader.py) parses the embedded CRI tables. |
 | Repository and storage | `tools/gallery.py` and writable space in `.local` for temporary audio and review files. |
 
 Run the following check in the same shell. Resolve any errors before continuing.
@@ -58,6 +58,18 @@ if ($LASTEXITCODE) { throw 'Dependency checks failed. Fix the reported issues an
 [The check](../tools/check-gallery.py) runs a short synthetic audio test, loads the model and checks for a transcription output file. It checks the selected CSV or the basic SQLite schema and verifies that Japanese audio files are present. Mapping and extraction verify the actual character's cues, banks and decoding. Use a WAV player and a UTF-8 CSV editor for manual review. BepInEx and Voice Captions are only needed for the final in-game check.
 
 ## 3. Identify the exact character
+
+After an update, use matching current SQLite exports to list all `ConfThief` rows, including disabled entries and IDs missing English labels. The following optional check requires the tables workflow from steps 1–2.
+
+```powershell
+python -B -X utf8 $helper find '*' --tables $tables > "$run-roster.csv"
+if ($LASTEXITCODE) { throw 'Roster lookup failed' }
+$roster = Import-Csv -LiteralPath "$run-roster.csv"
+$roster | Group-Object isOpen -NoElement
+$roster | Format-Table sn, name, codeName, model, isOpen
+```
+
+`isOpen=1` indicates an enabled definition. A new `ja_*_Thief.acb` bank can belong to a costume or a disabled character. Bank counts cannot establish the roster. With CSV input, mapping only checks previously saved entries.
 
 ```powershell
 if ($tables) {
@@ -97,13 +109,17 @@ To inspect a particular mapping, choose the row number in the current CSV.
 
 ```powershell
 $row = $rows[0]
-Select-String -LiteralPath "$media/ja_CueInfoMap.txt" -SimpleMatch "$($row.menu_cue):"
+$cueMap = Join-Path $media 'ja_CueInfoMap.txt'
+if (!(Test-Path -LiteralPath $cueMap)) { $cueMap = Join-Path $client 'bin/Media/Windows/ja_CueInfoMap.txt' }
+Select-String -LiteralPath $cueMap -SimpleMatch "$($row.menu_cue):"
 $row | Format-List *
 ```
 
 If a definition, cue or bank cannot be resolved, or a cue references multiple waveforms, stop and inspect that case. The helper accepts mono and stereo recordings. Support entries without a resolvable skill are skipped when the support ID list is empty and skill zero is absent. Other invalid skill references stop mapping. It deliberately rejects external streams, ambiguous links and unsupported track events. Do not select the first candidate by guesswork.
 
 ## 4. Extract and verify the Japanese recordings
+
+Riddle (1281) has a known exception at `bp42_037_2`. Cue 31 in `ja_Why` references waves 41 and 42. The mapper and extractor intentionally stop here. See the working CSV's review note and verify both alternatives before reusing the shared caption.
 
 ```powershell
 python -B $helper extract $sn @mapping --media $media --vgm $vgm --out $run

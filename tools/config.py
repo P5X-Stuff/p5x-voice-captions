@@ -1,4 +1,4 @@
-"""Read authorized, plain SQLite exports for gallery mapping and localization."""
+"""Locate Japanese media and read plain SQLite gallery exports."""
 import sqlite3
 from contextlib import ExitStack, closing, contextmanager
 
@@ -10,6 +10,16 @@ TABLES = {
     "TranslationEN": "ConfThief_EN",
     "TranslationJP": "ConfStr_JP",
 }
+
+
+def cue_map(media):
+    """Prefer a local map, falling back only for the installed OuterPackage layout."""
+    path = media / "ja_CueInfoMap.txt"
+    if not path.exists() and tuple(p.lower() for p in media.resolve().parts[-3:]) == (
+        "outerpackage", "media", "windows"
+    ):
+        return media.resolve().parents[2] / "bin/Media/Windows" / path.name
+    return path
 
 
 @contextmanager

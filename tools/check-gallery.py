@@ -8,7 +8,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from config import TABLES, databases
+from config import TABLES, cue_map, databases
 
 
 def main():
@@ -69,7 +69,8 @@ def main():
                     db(name)
                 except (OSError, sqlite3.Error) as exc:
                     errors.append(f"Conf{name}.sqlite: {exc}")
-    available(media / "ja_CueInfoMap.txt")
+    if available(cue_map(media)):
+        print("Japanese cue map:", cue_map(media))
     if not any(media.glob("ja_*.acb")):
         errors.append(f"No Japanese audio banks in {media}")
 
