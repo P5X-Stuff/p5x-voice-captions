@@ -8,6 +8,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+from client_path import client_path
 from config import TABLES, cue_map, databases
 
 
@@ -17,12 +18,15 @@ def main():
     source.add_argument("--csv", type=Path, help="Working gallery CSV")
     source.add_argument("--tables", type=Path, help="Directory of plain SQLite exports")
     parser.add_argument("--vgm", required=True, type=Path)
-    parser.add_argument("--client", required=True, type=Path, help="Game client directory")
+    parser.add_argument("--client", help="Game client directory (default: P5X_CLIENT in .local/p5x.py)")
     parser.add_argument("--whisper", required=True, type=Path)
     parser.add_argument("--model", required=True, type=Path)
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
-    media = args.client / "OuterPackage/Media/Windows"
+    try:
+        media = client_path(args.client) / "OuterPackage/Media/Windows"
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
     vgm = args.vgm
     errors = []
 

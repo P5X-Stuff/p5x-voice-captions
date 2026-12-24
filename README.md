@@ -75,35 +75,20 @@ Set `EnableMultiline = false` or `MaxLines = 1` for single-line captions.
 
 ## Build
 
-Use a .NET SDK with the .NET 6 targeting pack. From the repository root, run
+Follow the [development environment guide](docs/dev-environment.md) for build tools,
+local paths and offline tests. The default build works without an installed game.
+From the repository root, run
 
 ```powershell
 dotnet build -c Release
 ```
 
-The first build downloads BepInEx build 785, verifies its SHA-256 and caches
-it in `.local` for offline builds. The compiler uses the Unity and P5X
-signatures in `build/interop`. You can build without installing the game or
-setting environment variables. The DLL and captions go to
-`src\bin\Release\net6.0`.
-
-### Optional installed-game references
-
-To build against your installed BepInEx and game assemblies, set
-`P5X_BEPINEX_CORE` to the game's `BepInEx\core` folder before
-building. The adjacent `interop` folder must contain the assemblies generated
-by BepInEx on first launch.
-
-```powershell
-$env:P5X_BEPINEX_CORE = (Get-Item -LiteralPath (Read-Host 'Path to BepInEx\core')).FullName
-```
-
-For a persistent setting, define `P5X_BEPINEX_CORE` as an MSBuild property
-in `.local/BepInEx.props`.
+The DLL and captions go to `src\bin\Release\net6.0`.
+For caption work, see [Adding a character](docs/adding-a-character.md).
 
 ## Publish to the local game
 
-Close the game, [configure the installed-game references](#optional-installed-game-references)
+Close the game, [configure the installed game references](docs/dev-environment.md#installed-game-references)
 and run
 
 ```powershell

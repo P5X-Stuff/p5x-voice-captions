@@ -16,11 +16,17 @@ For recording review or new characters, choose one mapping source.
 - **Existing mapping:** use a reviewed `data/*-menu.csv`. The helper checks the character ID, original key, playback cue, bank, cue ID and wave ID. It cannot discover new entries from an old CSV.
 - **New mapping:** supply authorized plain SQLite exports with the game's table names and columns. [config.py](../tools/config.py) opens them read-only. Place `ConfDataDefault.sqlite`, `ConfDataDevelop.sqlite`, `ConfDataBattle.sqlite`, `ConfDataText.sqlite`, `ConfTranslationEN.sqlite` and `ConfTranslationJP.sqlite` together outside version control. These exports are not included. Installed game files alone do not provide this input.
 
+Set up the [Python client path](dev-environment.md#python-client-path) and [audio tools](dev-environment.md#audio-tools) before continuing. You can also enter the client path at the prompt for this run.
+
 Run this from the repository root. Enter paths without surrounding quotes. Wind is the example for an existing mapping. For a new character, set `$tables` to your export directory and change the name and ID in step 3.
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-$client = Join-Path (Read-Host 'P5X installation folder containing client') 'client'
+$client = Read-Host 'P5X client folder (leave blank for .local/p5x.py)'
+if (!$client) {
+    $client = python -B -X utf8 tools/client_path.py
+    if ($LASTEXITCODE) { throw 'Set the P5X client path' }
+}
 $media = Join-Path $client 'OuterPackage\Media\Windows'
 $whisper = Read-Host 'Path to whisper-cli.exe'
 $model = Read-Host 'Path to the multilingual whisper.cpp model'
@@ -35,17 +41,6 @@ Use a fresh `$run` for each attempt. When resuming, set it to the existing folde
 
 ## 2. Validate dependencies before mapping
 
-| Requirement | What the workflow uses |
-|---|---|
-| Windows x64 and PowerShell 7 | Commands and UTF-8 CSV handling in this guide |
-| 64-bit Python 3.11+ on PATH | Tested with 3.13.5. Use the standard library including SQLite. No pip packages are needed. |
-| FFmpeg on PATH | Tested with 7.1.1. Converts decoded WAVs to 16 kHz mono PCM. |
-| vgmstream CLI | Tested with r2168. Keep the executable and its supporting DLLs together. |
-| whisper.cpp CLI and a multilingual model | Tested with b5907 and `ggml-large-v3-q5_0.bin`. Keep the CLI's backend DLLs together. A CUDA build needs compatible drivers and runtime libraries. A CPU build can also run the workflow. |
-| Mapping source | One reviewed CSV or the six read-only SQLite files in step 1. |
-| Installed game data | Keep `$media` pointed at the Japanese ACB banks under `client/OuterPackage/Media/Windows`. The checker and mapper look for `ja_CueInfoMap.txt` there first, then under `client/bin/Media/Windows` if absent. [reader.py](../tools/reader.py) parses the embedded CRI tables. |
-| Repository and storage | `tools/gallery.py` and writable space in `.local` for temporary audio and review files. |
-
 Run the following check in the same shell. Resolve any errors before continuing.
 
 ```powershell
@@ -55,7 +50,7 @@ python -B tools/check-gallery.py @mapping --vgm $vgm --client $client --whisper 
 if ($LASTEXITCODE) { throw 'Dependency checks failed. Fix the reported issues and rerun this step.' }
 ```
 
-[The check](../tools/check-gallery.py) runs a short synthetic audio test, loads the model and checks for a transcription output file. It checks the selected CSV or the basic SQLite schema and verifies that Japanese audio files are present. Mapping and extraction verify the actual character's cues, banks and decoding. Use a WAV player and a UTF-8 CSV editor for manual review. BepInEx and Voice Captions are only needed for the final in-game check.
+[The check](../tools/check-gallery.py) runs a short synthetic audio test, loads the model and checks for a transcription output file. It checks the selected CSV or the basic SQLite schema and verifies that Japanese audio files are present. Mapping and extraction verify the actual character's cues, banks and decoding.
 
 ## 3. Identify the exact character
 
@@ -310,6 +305,8 @@ The exporter checks the character, sound keys, playback cues, banks, cue and wav
 
 ## 10. Install and test manually
 
+Put the reviewed JSON under `src/Captions/` and run the [offline tests](dev-environment.md#offline-tests) before installation.
+
 Close the game. With the current plugin installed, open the following destination and copy only the new `<ID>.json` into it. If that ID already exists, back it up outside the plugin directory before deciding how to merge changes.
 
 ```powershell
@@ -319,7 +316,7 @@ if (Test-Path -LiteralPath $destination) { throw 'Existing translation. Review b
 Copy-Item -LiteralPath $json -Destination $destination -ErrorAction Stop
 ```
 
-For inclusion in future builds, also put the reviewed JSON under `src/Captions/` in the repository. The P5X profile adds missing files and preserves installed edits. P5XBundle includes all repository captions. Keep the CSV, recordings, model and game data out of the release.
+The P5X profile adds missing files and preserves installed edits. P5XBundle includes all repository captions. Keep the CSV, recordings, model and game data out of the release.
 
 Restart the game manually. Check the startup summary for the expected character and caption totals and look for warnings in `client/pc/BepInEx/LogOutput.log`. Open the gallery, compare several spoken lines with their titles, select and deselect them, scroll in both directions and switch to another character and back. Locked rows must retain their native titles and requirements. Category labels and playback must stay unchanged. To undo the addition, close the game and move only the added JSON outside the caption directory.
 

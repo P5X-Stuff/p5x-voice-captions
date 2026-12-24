@@ -11,6 +11,7 @@ from collections import Counter
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from client_path import client_path
 from config import cue_map, databases
 from reader import table
 
@@ -205,7 +206,9 @@ def main():
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--tables", type=Path, help="Directory of plain SQLite exports")
     source.add_argument("--csv", type=Path, help="Working CSV path (created by draft, read by map, extract and export)")
-    parser.add_argument("--media", type=Path, help="Japanese audio bank directory")
+    paths = parser.add_mutually_exclusive_group()
+    paths.add_argument("--client", help="Game client directory (default: P5X_CLIENT in .local/p5x.py)")
+    paths.add_argument("--media", type=Path, help="Japanese audio bank directory")
     parser.add_argument("--vgm", type=Path, help="vgmstream CLI executable")
     parser.add_argument("--out", type=Path, default=Path(".local/gallery"))
     parser.add_argument("--override", action="append", default=[], metavar="KEY=TEXT",
@@ -236,8 +239,12 @@ def main():
 
     sn = int(args.character)
     if args.action in ("map", "extract"):
-        if not args.media or not (args.csv or args.tables):
-            parser.error("map and extract require --media and either --csv or --tables")
+        if not (args.csv or args.tables):
+            parser.error("map and extract require either --csv or --tables")
+        try:
+            media = args.media or client_path(args.client) / "OuterPackage/Media/Windows"
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
         if args.action == "extract" and not args.vgm:
             parser.error("extract requires --vgm")
         if args.csv:
@@ -253,7 +260,6 @@ def main():
     if args.action in ("map", "extract"):
         if not rows:
             raise ValueError("Empty gallery. Check definitions.")
-        media = args.media
         banks = {}
         for line in cue_map(media).read_text(encoding="utf-8-sig").splitlines():
             cue, _, bank = line.partition(":")
