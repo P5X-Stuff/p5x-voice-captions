@@ -39,7 +39,9 @@ Check the saved path from PowerShell. The helper verifies that the directory exi
 python -B tools/client_path.py
 ```
 
-For a single run, pass `--client` to `check-gallery.py` or to `gallery.py map` or `extract`. The latter two also accept `--media` pointing directly to `client\OuterPackage\Media\Windows` instead of `--client`. Explicit paths take precedence over the file. If neither source supplies a path, these commands stop with an error. The helper does not read a shell environment variable or search Steam libraries.
+Pass `--client` to `check-gallery.py`, `config.py` or `gallery.py find`, `map` and `extract` to override the saved client. The helper does not read shell environment variables or search Steam libraries. Commands that need a client fail if neither path is available.
+
+The default configuration and media folders are `OuterPackage/Config/Windows` and `OuterPackage/Media/Windows` under that client. For a direct configuration lookup, `config.py --dir` accepts the folder containing the `Conf*.bytes` files. For mapping or extraction, `--media` overrides only the audio folder. With `--csv` and `--media` together, the gallery helper needs no client setting.
 
 ### Installed game references
 
@@ -88,11 +90,21 @@ Use Windows x64 and PowerShell 7 for the [character authoring workflow](adding-a
 
 | Tool or input | Setup |
 |---|---|
-| 64-bit Python 3.11+ | Put `python` on PATH. The gallery scripts use the standard library, including SQLite. Tested with 3.13.5. |
+| 64-bit Python 3.11+ | Put `python` on PATH. Use a build with SQLite deserialization support. Tested with 3.13.5. |
 | FFmpeg | Put `ffmpeg` on PATH for WAV conversion. Tested with 7.1.1. |
 | vgmstream CLI | Keep `vgmstream-cli.exe` with its supporting DLLs. Tested with r2168. |
 | whisper.cpp | Keep `whisper-cli.exe` with its backend DLLs and use a multilingual model. Tested with b5907 and `ggml-large-v3-q5_0.bin`. CPU builds work. CUDA builds need compatible drivers and runtime libraries. |
 | Japanese media | Check for `ja_*.acb` in `client\OuterPackage\Media\Windows`. The tools look for `ja_CueInfoMap.txt` there first, then in `client\bin\Media\Windows`. |
 | Manual review | Use a WAV player and a UTF-8 CSV editor. BepInEx and Voice Captions are only needed for the final in-game check. |
 
-Choose a [mapping source](adding-a-character.md#1-choose-a-mapping-source-and-set-paths) and run the [dependency check](adding-a-character.md#2-validate-dependencies-before-mapping) before mapping, extraction or transcription. The client path locates the media. New mappings still require separate SQLite exports with the current gallery tools.
+For installed configuration lookups, install `cryptography` in the Python environment used by the tools. From the repository root, create the environment once and activate it again in each new PowerShell session.
+
+```powershell
+python -m venv .local/venv
+. .\.local\venv\Scripts\Activate.ps1
+python -m pip install cryptography
+```
+
+With the client path configured, check the reader with `python -B tools/config.py DataDevelop TranslationEN`. It lists matching tables without writing database files. Reusing an existing CSV for mapping or extraction works without `cryptography`.
+
+Choose a [mapping source](adding-a-character.md#1-choose-a-mapping-source-and-set-paths) and run the [dependency check](adding-a-character.md#2-validate-dependencies-before-mapping) before mapping, extraction or transcription.

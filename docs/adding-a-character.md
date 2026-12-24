@@ -14,11 +14,11 @@ For wording changes alone, edit the working CSV and the corresponding JSON. No e
 For recording review or new characters, choose one mapping source.
 
 - **Existing mapping:** use a reviewed `data/*-menu.csv`. The helper checks the character ID, original key, playback cue, bank, cue ID and wave ID. It cannot discover new entries from an old CSV.
-- **New mapping:** supply authorized plain SQLite exports with the game's table names and columns. [config.py](../tools/config.py) opens them read-only. Place `ConfDataDefault.sqlite`, `ConfDataDevelop.sqlite`, `ConfDataBattle.sqlite`, `ConfDataText.sqlite`, `ConfTranslationEN.sqlite` and `ConfTranslationJP.sqlite` together outside version control. These exports are not included. Installed game files alone do not provide this input.
+- **New or refreshed mapping:** leave the CSV prompt blank. [config.py](../tools/config.py) opens installed `Conf*.bytes` files in memory for read-only queries. The same client supplies the configuration and audio.
 
 Set up the [Python client path](dev-environment.md#python-client-path) and [audio tools](dev-environment.md#audio-tools) before continuing. You can also enter the client path at the prompt for this run.
 
-Run this from the repository root. Enter paths without surrounding quotes. Wind is the example for an existing mapping. For a new character, set `$tables` to your export directory and change the name and ID in step 3.
+Run this from the repository root. Enter paths without surrounding quotes. Wind is the example for an existing mapping. For a new character, change the name and ID in step 3.
 
 ```powershell
 $ErrorActionPreference = 'Stop'
@@ -33,8 +33,9 @@ $model = Read-Host 'Path to the multilingual whisper.cpp model'
 $vgm = Read-Host 'Path to vgmstream-cli.exe'
 $helper = 'tools/gallery.py'
 $run = Join-Path $PWD ('.local/gallery-' + [guid]::NewGuid().ToString('N'))
-$tables = Read-Host 'SQLite export directory (leave blank for CSV)'
-$mapping = if ($tables) { '--tables', $tables } else { '--csv', 'data/Wind-menu.csv' }
+$csv = Read-Host 'Reviewed CSV path, e.g. data/Wind-menu.csv (leave blank for installed configuration)'
+$mapping = @('--client', $client)
+if ($csv) { $mapping += @('--csv', $csv) }
 ```
 
 Use a fresh `$run` for each attempt. When resuming, set it to the existing folder. The helper refuses to overwrite completed stages.
@@ -46,18 +47,18 @@ Run the following check in the same shell. Resolve any errors before continuing.
 ```powershell
 if ($PSVersionTable.PSVersion.Major -lt 7 -or !$IsWindows) { throw 'Use PowerShell 7 on Windows.' }
 Get-Command python -CommandType Application -ErrorAction Stop | Out-Null
-python -B tools/check-gallery.py @mapping --vgm $vgm --client $client --whisper $whisper --model $model
+python -B tools/check-gallery.py @mapping --vgm $vgm --whisper $whisper --model $model
 if ($LASTEXITCODE) { throw 'Dependency checks failed. Fix the reported issues and rerun this step.' }
 ```
 
-[The check](../tools/check-gallery.py) runs a short synthetic audio test, loads the model and checks for a transcription output file. It checks the selected CSV or the basic SQLite schema and verifies that Japanese audio files are present. Mapping and extraction verify the actual character's cues, banks and decoding.
+[The check](../tools/check-gallery.py) runs a short synthetic audio test, loads the model and checks for a transcription output file. It checks the selected CSV or the six installed databases (DataDefault, DataDevelop, DataBattle, DataText, TranslationEN and TranslationJP) and verifies that Japanese audio files are present. Mapping and extraction verify the actual character's cues, banks and decoding.
 
 ## 3. Identify the exact character
 
-After an update, use matching current SQLite exports to list all `ConfThief` rows, including disabled entries and IDs missing English labels. The following optional check requires the tables workflow from steps 1–2.
+After an update, use the installed configuration to list all `ConfThief` rows, including disabled entries and IDs missing English labels. The following optional check requires the installed database dependencies from steps 1–2.
 
 ```powershell
-python -B -X utf8 $helper find '*' --tables $tables > "$run-roster.csv"
+python -B -X utf8 $helper find '*' --client $client > "$run-roster.csv"
 if ($LASTEXITCODE) { throw 'Roster lookup failed' }
 $roster = Import-Csv -LiteralPath "$run-roster.csv"
 $roster | Group-Object isOpen -NoElement
@@ -67,11 +68,11 @@ $roster | Format-Table sn, name, codeName, model, isOpen
 `isOpen=1` indicates an enabled definition. A new `ja_*_Thief.acb` bank can belong to a costume or a disabled character. Bank counts cannot establish the roster. With CSV input, mapping only checks previously saved entries.
 
 ```powershell
-if ($tables) {
+if (!$csv) {
     python -B $helper find Wind @mapping
     if ($LASTEXITCODE) { throw 'Character lookup failed' }
 } else {
-    Import-Csv -LiteralPath $mapping[1] | Select-Object -First 1 thief_sn, character
+    Import-Csv -LiteralPath $csv | Select-Object -First 1 thief_sn, character
 }
 ```
 
@@ -80,7 +81,7 @@ Wind is **1051** and Tempest Wind is **1052**. Treat variants as separate charac
 ```powershell
 $sn = 1051
 $dir = Join-Path $run "$sn"
-python -B $helper map $sn @mapping --media $media --out $run
+python -B $helper map $sn @mapping --out $run
 if ($LASTEXITCODE) { throw 'Menu mapping failed' }
 $rows = Import-Csv "$dir/map.csv"
 $rows | Format-Table row, title, description, sound_key_name_sn, menu_cue, bank, wave_id
@@ -91,10 +92,10 @@ Inspect the list before decoding. Check any repeated sound keys. Keep separate d
 
 ### How to check the mapping
 
-Steps 1–3 below describe SQLite discovery. With CSV input the helper reuses the saved keys and starts at bank verification in step 4.
+Steps 1–3 below describe discovery from the installed configuration. With CSV input the helper reuses the saved keys and starts at bank verification in step 4.
 
-1. The helper opens the supplied SQLite exports read-only. Start with enabled `ConfThiefSoundName` definitions. Resolve each `csv` and `fieldName` by thief ID, falling back to the model where appropriate.
-2. Resolve `StrVoice.voiceChat`, skill references and numbered variants. Wind uses the three positions in `SupportSkillSn`. A regular skill list uses `skillSn`. Empty fields are skipped. Preserve unlock information from `ConfThiefSound`.
+1. The helper opens the installed databases read-only. Start with enabled `ConfThiefSoundName` definitions. Resolve each `csv` and `fieldName` by thief ID, falling back to the model where appropriate.
+2. Resolve `StrVoice.voiceChat`, skill references and numbered variants. Wind uses the three positions in `SupportSkillSn`. A regular skill list uses `skillSn`, and `useSpeSkill` uses `useSpeSkillSn`. Empty fields are skipped. Preserve unlock information from `ConfThiefSound`.
 3. **Keep the original `sound_key_name_sn`** for the plugin. Read `ConfSoundKeyName.cueName` into `configured_cue`. The gallery replaces a terminal `_01` or `_1` with `_99` for playback. Only `menu_cue` gets this substitution.
 4. Match the exact `menu_cue:bank` line in `ja_CueInfoMap.txt`. A shared bank can contain many unrelated recordings. The helper follows only the selected names through the ACB cue, sequence, track, synth and waveform references to the embedded AWB.
 
@@ -117,7 +118,7 @@ If a definition, cue or bank cannot be resolved, or a cue references multiple wa
 Riddle (1281) has a known exception at `bp42_037_2`. Cue 31 in `ja_Why` references waves 41 and 42. The mapper and extractor intentionally stop here. See the working CSV's review note and verify both alternatives before reusing the shared caption.
 
 ```powershell
-python -B $helper extract $sn @mapping --media $media --vgm $vgm --out $run
+python -B $helper extract $sn @mapping --vgm $vgm --out $run
 if ($LASTEXITCODE) { throw 'Audio extraction failed. Inspect the reported cue or bank.' }
 $audio = Import-Csv "$dir/audio.csv"
 if ($audio.Count -ne $rows.Count) { throw 'Row count changed' }
@@ -250,15 +251,13 @@ Use one working CSV per character throughout review and export. Name it after th
 Keep the original code name in `character`. For a new character, `draft` creates the working CSV directly from the extraction and first-pass transcripts. It refuses to overwrite an existing file. For an existing character, keep the reviewed CSV and compare fresh transcripts by sound key.
 
 ```powershell
-if ($tables) {
+if (!$csv) {
     $csvName = (Read-Host 'Working name, e.g. Tempest-Wind').Trim() -replace '\s+', '-'
     $csv = Join-Path $PWD "data/$csvName-menu.csv"
     if (!(Test-Path -LiteralPath $csv)) {
         python -B $helper draft $sn --csv $csv --out $run
         if ($LASTEXITCODE) { throw 'Check the extraction and first-pass transcripts' }
     }
-} else {
-    $csv = $mapping[1]
 }
 $working = @(Import-Csv -LiteralPath $csv)
 if (!$working.Count -or ($working | Where-Object { $_.thief_sn -ne "$sn" })) {
@@ -275,7 +274,26 @@ Edit **`$csv`** throughout review. Import identifiers as text. Use UTF-8, CSV qu
 
 ## 8. Check official Japanese and English localization
 
-For CSV input, preserve the existing `official_eng`, `official_jap` and review notes. To look up new strings, use matching plain SQLite exports. Open `ConfDataText.sqlite`, `ConfTranslationJP.sqlite` and `ConfTranslationEN.sqlite` in a read-only SQLite viewer or through the Python standard library. If a translation cannot be verified, leave its official field blank.
+For CSV input, preserve the existing `official_eng`, `official_jap` and review notes. For new strings, use the same installed client as the recording. This example looks up direct matches for the first mapped row. Select a different row as needed. If a translation cannot be verified, leave its official field blank.
+
+```powershell
+$row = $rows[0]
+@'
+import sys
+sys.path.insert(0, "tools")
+from config import databases
+
+with databases(sys.argv[1]) as db:
+    matches = db("DataText").execute(
+        "SELECT sn FROM ConfStrVoice WHERE voiceChat IN (?, ?)", sys.argv[2:4])
+    for (sn,) in matches:
+        for lang in ("JP", "EN"):
+            text = db("Translation" + lang).execute(
+                f"SELECT strContent FROM ConfStr_{lang} WHERE sn = ?", (sn,)).fetchone()
+            print(sn, lang, text[0] if text else "")
+'@ | python -B -X utf8 - $client $row.sound_key_name_sn $row.menu_cue
+if ($LASTEXITCODE) { throw 'Localization lookup failed' }
+```
 
 1. In DataText, run `SELECT sn FROM ConfStrVoice WHERE voiceChat IN (?, ?)` with `sound_key_name_sn` and `menu_cue`. Check any existing `str_voice_sn` against the record. Verify the actual gallery clip, especially for substituted or shared cues.
 2. For each candidate, look up the **same** `sn` in both translation databases. Read `SELECT strContent FROM ConfStr_JP WHERE sn = ?` in TranslationJP and the equivalent query on `ConfStr_EN` in TranslationEN. Never pair languages by row position.

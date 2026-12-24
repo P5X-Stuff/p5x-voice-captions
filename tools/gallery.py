@@ -3,6 +3,7 @@ import argparse
 import csv
 import json
 import re
+import sqlite3
 import struct
 import subprocess
 import sys
@@ -203,25 +204,29 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["find", "map", "extract", "draft", "export"])
     parser.add_argument("character", help="name or * for all entries with find, otherwise numeric thief_sn")
-    source = parser.add_mutually_exclusive_group()
-    source.add_argument("--tables", type=Path, help="Directory of plain SQLite exports")
-    source.add_argument("--csv", type=Path, help="Working CSV path (created by draft, read by map, extract and export)")
-    paths = parser.add_mutually_exclusive_group()
-    paths.add_argument("--client", help="Game client directory (default: P5X_CLIENT in .local/p5x.py)")
-    paths.add_argument("--media", type=Path, help="Japanese audio bank directory")
+    parser.add_argument("--csv", type=Path, help="Working CSV path (created by draft, read by map, extract and export)")
+    parser.add_argument("--client", help="Game client directory (default: P5X_CLIENT in .local/p5x.py)")
+    parser.add_argument("--media", type=Path, help="Japanese audio bank directory")
     parser.add_argument("--vgm", type=Path, help="vgmstream CLI executable")
     parser.add_argument("--out", type=Path, default=Path(".local/gallery"))
     parser.add_argument("--override", action="append", default=[], metavar="KEY=TEXT",
                         help="Use a reviewed caption for this sound key during export")
     args = parser.parse_args()
+    try:
+        run(parser, args)
+    except (OSError, ValueError, sqlite3.Error) as error:
+        parser.error(str(error))
+
+
+def run(parser, args):
     if args.override and args.action != "export":
         parser.error("--override is only available for export")
     if args.action in ("draft", "export") and not args.csv:
         parser.error("draft and export require --csv")
     if args.action == "find":
-        if not args.tables:
-            parser.error("find requires --tables")
-        with databases(args.tables) as db:
+        if args.csv or args.media:
+            parser.error("find reads installed configuration. Use --client to select the installation")
+        with databases(args.client) as db:
             en = db("TranslationEN")
             dev = db("DataDevelop")
             if args.character == "*":
@@ -239,12 +244,8 @@ def main():
 
     sn = int(args.character)
     if args.action in ("map", "extract"):
-        if not (args.csv or args.tables):
-            parser.error("map and extract require either --csv or --tables")
-        try:
-            media = args.media or client_path(args.client) / "OuterPackage/Media/Windows"
-        except (OSError, ValueError) as error:
-            parser.error(str(error))
+        client = client_path(args.client) if not args.csv or not args.media else None
+        media = args.media or client / "OuterPackage/Media/Windows"
         if args.action == "extract" and not args.vgm:
             parser.error("extract requires --vgm")
         if args.csv:
@@ -252,7 +253,7 @@ def main():
             for r in rows:
                 r.update(wav="", seconds="")
         else:
-            with databases(args.tables) as db:
+            with databases(client) as db:
                 rows = list(definitions(db, sn))
 
     folder = args.out.resolve() / str(sn)

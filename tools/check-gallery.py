@@ -14,9 +14,7 @@ from config import TABLES, cue_map, databases
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    source = parser.add_mutually_exclusive_group(required=True)
-    source.add_argument("--csv", type=Path, help="Working gallery CSV")
-    source.add_argument("--tables", type=Path, help="Directory of plain SQLite exports")
+    parser.add_argument("--csv", type=Path, help="Check a saved mapping instead of installed configuration")
     parser.add_argument("--vgm", required=True, type=Path)
     parser.add_argument("--client", help="Game client directory (default: P5X_CLIENT in .local/p5x.py)")
     parser.add_argument("--whisper", required=True, type=Path)
@@ -24,7 +22,8 @@ def main():
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     try:
-        media = client_path(args.client) / "OuterPackage/Media/Windows"
+        client = client_path(args.client)
+        media = client / "OuterPackage/Media/Windows"
     except (OSError, ValueError) as error:
         parser.error(str(error))
     vgm = args.vgm
@@ -67,12 +66,13 @@ def main():
             except (ImportError, OSError, ValueError, csv.Error) as exc:
                 errors.append(f"CSV: {exc}")
     else:
-        with databases(args.tables) as db:
+        with databases(client) as db:
             for name in TABLES:
                 try:
                     db(name)
-                except (OSError, sqlite3.Error) as exc:
-                    errors.append(f"Conf{name}.sqlite: {exc}")
+                    print(f"OK: Conf{name}.bytes")
+                except (OSError, ValueError, sqlite3.Error) as exc:
+                    errors.append(f"Conf{name}.bytes: {exc}")
     if available(cue_map(media)):
         print("Japanese cue map:", cue_map(media))
     if not any(media.glob("ja_*.acb")):
