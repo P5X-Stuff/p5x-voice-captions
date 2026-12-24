@@ -64,13 +64,15 @@ def get(conn, name, sn):
     return dict(row) if row else {}
 
 
-def definitions(db, sn):
+def definitions(db, sn, *, include_disabled=False):
     default, en, dev, battle, text = map(db, [
         "DataDefault", "TranslationEN", "DataDevelop", "DataBattle", "DataText"])
     thief = get(dev, "Thief", sn)
     label = get(en, "Thief_EN", sn)
-    if not thief or not thief["isOpen"] or not label:
+    if not thief or not label:
         raise ValueError(f"Check character ID {sn}")
+    if not thief["isOpen"] and not include_disabled:
+        raise ValueError(f"Character {sn} is disabled. Use --include-disabled for advance caption review.")
     name = label["codeName"]
     for spec in default.execute("SELECT * FROM ConfThiefSoundName WHERE isOpen=1 ORDER BY sn"):
         tab, field = spec["csv"], spec["fieldName"]
@@ -212,6 +214,8 @@ def main():
     parser.add_argument("--csv", type=Path, help="Working CSV path (created by draft, read by map, extract and export)")
     parser.add_argument("--client", help="Game client directory (default: P5X_CLIENT in .local/p5x.py)")
     parser.add_argument("--media", type=Path, help="Japanese audio bank directory")
+    parser.add_argument("--include-disabled", action="store_true",
+                        help="Allow map or extract for a disabled character in the installed configuration")
     parser.add_argument("--vgm", type=Path, help="vgmstream CLI executable")
     parser.add_argument("--out", type=Path, default=Path(".local/gallery"))
     args = parser.parse_args()
@@ -222,6 +226,8 @@ def main():
 
 
 def run(parser, args):
+    if args.include_disabled and (args.csv or args.action not in ("map", "extract")):
+        parser.error("--include-disabled requires map or extract with installed configuration")
     if args.action in ("draft", "export") and not args.csv:
         parser.error("draft and export require --csv")
     if args.action == "find":
@@ -255,7 +261,7 @@ def run(parser, args):
                 r.update(wav="", seconds="")
         else:
             with databases(client) as db:
-                rows = list(definitions(db, sn))
+                rows = list(definitions(db, sn, include_disabled=args.include_disabled))
 
     folder = args.out.resolve() / str(sn)
     folder.mkdir(parents=True, exist_ok=True)

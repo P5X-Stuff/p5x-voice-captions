@@ -67,6 +67,8 @@ $roster | Format-Table sn, name, codeName, model, isOpen
 
 `isOpen=1` indicates an enabled definition. A new `ja_*_Thief.acb` bank can belong to a costume or a disabled character. Bank counts cannot establish the roster. With CSV input, mapping only checks previously saved entries.
 
+For advance review of a disabled character such as Koromaru (1491), use installed configuration and run `$mapping += '--include-disabled'` **after** the character lookup below and **before** mapping. This opts in for both `map` and `extract`. The flag only allows the authoring tool to read the selected character's enabled sound definitions. It leaves availability and unlock rules unchanged. When the character releases, rerun mapping without the flag and compare sound keys, recordings and official text with the working CSV.
+
 ```powershell
 if (!$csv) {
     python -B $helper find Wind @mapping
