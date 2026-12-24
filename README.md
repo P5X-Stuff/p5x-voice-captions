@@ -104,10 +104,11 @@ and adds missing caption files. It preserves existing JSON files.
 For caption-only changes, follow [Install and test manually](docs/adding-a-character.md#10-install-and-test-manually)
 to compare, merge and verify the affected files without rebuilding.
 
-For a versioned release, pass `-p:Version=<version>` with the intended version
-in place of `<version>`. Verify the installed DLL's product version and SHA-256
-against `src\bin\Release\net6.0\P5XVoiceCaptions.dll` before following the
-[release commit and tag instructions](AGENTS.md#publishing).
+Local builds default to `yyyy.M.d-dev` using the UTC date. After publishing,
+verify the installed DLL's product version and SHA-256 against
+`src\bin\Release\net6.0\P5XVoiceCaptions.dll`. The [GitHub Actions release
+workflow](.github/workflows/build.yml) assigns the release version and tags
+the tested commit.
 
 ## Publish a Windows bundle
 
